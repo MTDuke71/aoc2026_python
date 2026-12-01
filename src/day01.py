@@ -1,10 +1,6 @@
-"""Day 1.
+"""Day 1: Dusty Shed Find the product of the three most and least common IDs."""
 
-Not solved yet.  part1 and part2 raise NotImplementedError; that is what
-tests/conftest.py and bench.py key on to skip the day, so an unsolved day
-can never show up as an answer or a timing.
-"""
-
+from heapq import nlargest, nsmallest
 from pathlib import Path
 
 INPUT = Path(__file__).resolve().parent.parent / "inputs" / "day01.txt"
@@ -15,11 +11,27 @@ def parse_input(raw: str) -> list[str]:
 
 
 def part1(parsed: list[str]) -> int:
-    raise NotImplementedError("day01 part1")
+    id_dict = {}
+    for line in parsed:
+        if line not in id_dict:
+            id_dict[line] = 0
+        id_dict[line] += 1
+    top_keys = nlargest(3, id_dict, key=id_dict.get)
+    first, second, third = top_keys
+    ans = int(first) * int(second) * int(third)
+    return ans
 
 
 def part2(parsed: list[str]) -> int:
-    raise NotImplementedError("day01 part2")
+    id_dict = {}
+    for line in parsed:
+        if line not in id_dict:
+            id_dict[line] = 0
+        id_dict[line] += 1
+    top_keys = nsmallest(3, id_dict, key=id_dict.get)
+    first, second, third = top_keys
+    ans = int(first) * int(second) * int(third)
+    return ans
 
 
 def solve(raw: str) -> tuple[int, int]:

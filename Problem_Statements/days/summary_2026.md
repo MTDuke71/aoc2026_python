@@ -19,7 +19,7 @@ Status: ✅ both answers accepted · 🟡 in progress: code written, not every a
 | Day | Puzzle | Status | Part 1 | Part 2 | Parse | P1 | P2 | Total | Notes |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | 00 | [The Tyranny of the Rocket Equation](day00.md) | ✅ | 3481005 | 5218616 | 0.010 | 0.007 | 0.067 | 0.085 | Dry run; [guide](day00_function_guide.md). Part 1 sums `mass // 3 - 2`; part 2 iterates that on its own output until a step is no longer positive. `AI_src` version uses a generator for the chain. |
-| 01 | (unlocks Dec 1) | ⬜ |  |  |  |  |  |  |  |
+| 01 | [Dusty Shed](day01.md) | ✅ | 11420235 | 54025476 | 0.088 | 0.142 | 0.142 | 0.372 | [Guide](day01_function_guide.md). Tally ID counts in a dict; part 1 multiplies the 3 most common IDs (`nlargest`), part 2 the 3 least common (`nsmallest`). Input is built with no tie at either cut (pinned by a test). `AI_src` counts once in parse with `Counter`; src tallies per part, which is most of its time. |
 | 02 | (unlocks Dec 2) | ⬜ |  |  |  |  |  |  |  |
 | 03 | (unlocks Dec 3) | ⬜ |  |  |  |  |  |  |  |
 | 04 | (unlocks Dec 4) | ⬜ |  |  |  |  |  |  |  |
