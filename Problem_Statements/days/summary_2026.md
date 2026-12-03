@@ -20,7 +20,7 @@ Status: ✅ both answers accepted · 🟡 in progress: code written, not every a
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | 00 | [The Tyranny of the Rocket Equation](day00.md) | ✅ | 3481005 | 5218616 | 0.010 | 0.007 | 0.067 | 0.085 | Dry run; [guide](day00_function_guide.md). Part 1 sums `mass // 3 - 2`; part 2 iterates that on its own output until a step is no longer positive. `AI_src` version uses a generator for the chain. |
 | 01 | [Dusty Shed](day01.md) | ✅ | 11420235 | 54025476 | 0.088 | 0.142 | 0.142 | 0.372 | [Guide](day01_function_guide.md). Tally ID counts in a dict; part 1 multiplies the 3 most common IDs (`nlargest`), part 2 the 3 least common (`nsmallest`). Input is built with no tie at either cut (pinned by a test). `AI_src` counts once in parse with `Counter`; src tallies per part, which is most of its time. |
-| 02 | (unlocks Dec 2) | ⬜ |  |  |  |  |  |  |  |
+| 02 | [Fulminating Farmland](day02.md) | ✅ | 3926 | 6259 | 0.001 | 0.056 | 0.046 | 0.102 | [Guide](day02_function_guide.md). Part 1 walks the program with a 6×6 distance table. Part 2 uses every color in the fixed order r, v, b, g, y, o (pinned against a move-by-move simulation of the rule) and scores each block as `count*6 - skip` from the counts alone. Input has no `b`, which hid a missing-color bug from the real input. `AI_src` rebuilds the rearranged program and walks it, about 2× slower. |
 | 03 | (unlocks Dec 3) | ⬜ |  |  |  |  |  |  |  |
 | 04 | (unlocks Dec 4) | ⬜ |  |  |  |  |  |  |  |
 | 05 | (unlocks Dec 5) | ⬜ |  |  |  |  |  |  |  |
