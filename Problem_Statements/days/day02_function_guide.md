@@ -174,7 +174,6 @@ that caught it.
 
 ### Small things in the file
 
-- The module docstring still says "Not solved yet".
 - `part1` reads only `parsed[0]`, while `part2` loops over every line. The
   input is one line, so it makes no difference. With a two-line input
   `"ro\ny"`, `part1` ignores the `y` (gives 7, where `"roy"` gives 8) but
@@ -182,8 +181,7 @@ that caught it.
 - In `part2` the `o` block's `skip = 1` and `else: skip += 1` are never read
   afterwards. Keeping them makes all six blocks identical, which is a fair
   reason to leave them.
-- `ruff check` is clean. `ruff format` would change 41 lines, mostly quote
-  style and spacing in the table. Cosmetic only. I haven't touched the file.
+- The file is `ruff format`-clean and `ruff check`-clean.
 
 ## 4. Why it is correct
 
