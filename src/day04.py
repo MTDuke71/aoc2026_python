@@ -14,12 +14,38 @@ def parse_input(raw: str) -> list[str]:
     return [line for line in raw.splitlines() if line.strip()]
 
 
+def min_instructions_for_line(line: str) -> int:
+    for k in range(1, len(line) + 1):
+        if fits(line, k):
+            return k
+    return len(line)
+
+
+def fits(line: str, k: int) -> bool:
+    for g in range(k):
+        known = None
+        for i in range(g, len(line), k):
+            c = line[i]
+            if c == "?":
+                continue
+            if known is None:
+                known = c
+            elif c != known:
+                return False
+    return True
+
+
 def part1(parsed: list[str]) -> int:
-    raise NotImplementedError("day04 part1")
+    instructions = 0
+    for line in parsed:
+        instructions_line = min_instructions_for_line(line)
+        instructions += instructions_line
+    return instructions
 
 
 def part2(parsed: list[str]) -> int:
-    raise NotImplementedError("day04 part2")
+    joined = "".join(parsed)
+    return min_instructions_for_line(joined)
 
 
 def solve(raw: str) -> tuple[int, int]:
