@@ -1,8 +1,8 @@
-"""Day 4.
+"""Day 4: Perilous Pier.
 
-Not solved yet.  part1 and part2 raise NotImplementedError; that is what
-tests/conftest.py and bench.py key on to skip the day, so an unsolved day
-can never show up as an answer or a timing.
+Part 1: for each barcode, the fewest repeated printer instructions that
+reproduce every known colour ('?' can be anything); sum over all barcodes.
+Part 2: the same count for the whole document joined into one barcode.
 """
 
 from pathlib import Path
@@ -54,8 +54,6 @@ def solve(raw: str) -> tuple[int, int]:
 
 
 def main() -> None:
-    # Printed one part at a time so part 1's answer is on screen to submit
-    # while part 2 is still raising NotImplementedError.
     parsed = parse_input(INPUT.read_text())
     print(f"part1={part1(parsed)}")
     print(f"part2={part2(parsed)}")

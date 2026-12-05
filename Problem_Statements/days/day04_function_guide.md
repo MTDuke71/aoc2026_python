@@ -103,10 +103,8 @@ nothing extra gets joined in.
 
 ### Small things in the file
 
-- The module docstring still says "Not solved yet. part1 and part2 raise
-  NotImplementedError." It no longer matches the code.
-- `main`'s comment about part 2 "still raising NotImplementedError" is
-  also out of date.
+- The module docstring and `main` once carried the stub's "Not solved yet"
+  text; both were updated after the day was finished.
 
 ### How the solution got here
 
