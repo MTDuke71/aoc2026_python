@@ -30,7 +30,7 @@ Windows, no WSL. Virtualenv executables live in `Scripts\`, not `bin/`:
 
 ```
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install pytest ruff
+.venv\Scripts\python.exe -m pip install pytest ruff z3-solver
 ```
 
 ## Each morning
