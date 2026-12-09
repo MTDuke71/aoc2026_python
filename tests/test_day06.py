@@ -28,7 +28,7 @@ import random
 import pytest
 
 # (part1, part2) once adventofcode.com has accepted both; None until then.
-LOCKED = (1298, None)
+LOCKED = (1298, "44,57")
 
 
 EXAMPLE = "7-8\n6-9,8\n1-4,6\n5-7,6,2\n9-2,4\n3-1\n8-3\n"
@@ -221,6 +221,31 @@ def test_part2_no_trailing_newline(solution):
 def test_part2_crlf_input(solution):
     parsed = solution.parse_input(EXAMPLE.replace("\n", "\r\n"))
     assert solution.part2(parsed, anchors=EXAMPLE_ANCHORS, target=7) == "12,22"
+
+
+@pytest.mark.parametrize(("n", "seed"), [(2, 1), (3, 2), (4, 3), (7, 4), (41, 5)])
+def test_ai_positions_from_two_corner_distances(n, seed):
+    """AI_src reads (row, col) off BFS distances from two corners on one side:
+    r = (d_a + d_b - (n-1)) / 2,  c = (d_a - d_b + (n-1)) / 2.
+
+    Pinned: on random grids, the positions are a valid placement -- n*n
+    distinct cells inside the grid, and every wire joins two cells exactly
+    one step apart -- which is only true if the identity holds.  Includes
+    even n, where d_a + d_b - (n-1) must still come out even.
+    """
+    from conftest import implementations
+
+    ai = dict(implementations(6))["ai"]  # loaded as ai_day06
+    rng = random.Random(seed)
+    grid = random_grid(n, rng)
+    graph = ai.parse_input(make_manual(grid, rng))
+    pos = ai.positions(graph)
+    assert len(set(pos.values())) == n * n
+    assert all(0 <= r < n and 0 <= c < n for r, c in pos.values())
+    for light, wires in graph.items():
+        for other in wires:
+            (r1, c1), (r2, c2) = pos[light], pos[other]
+            assert abs(r1 - r2) + abs(c1 - c2) == 1
 
 
 def test_real_input_locked(solution, check_locked):
