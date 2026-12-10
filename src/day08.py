@@ -7,7 +7,6 @@ Part 2 finds the password for the starting position offset by a large constant.
 This solution was found on Reddit and adapted for my use.
 """
 from math import ceil
-import math
 from pathlib import Path
 
 INPUT = Path(__file__).resolve().parent.parent / "inputs" / "day08.txt"
@@ -17,16 +16,16 @@ def parse_input(raw: str) -> list[str]:
     return [row.split() for row in raw.splitlines()]
 
 def calculate_steps(length, l):
+    '''This function calculates the number of steps needed to reach a given length from the initial length.
+    It uses the formula for the sum of the first n natural numbers to determine the number of steps.
+    Parameters:
+        length (int): The target length to reach.
+        l (int): The initial length.
+    Returns:
+        float: The number of steps required to reach the target length.
+    '''
     return (1 + (1 + 8 * (length - l)) ** 0.5) / 2 - 1
 
-'''This function calculates the number of steps needed to reach a given length from the initial length.
-It uses the formula for the sum of the first n natural numbers to determine the number of steps.
-Parameters:
-    length (int): The target length to reach.
-    l (int): The initial length.
-Returns:
-    float: The number of steps required to reach the target length.
-    '''
 def calculate_length(steps, l):
     return l + steps * (steps + 1) / 2
 

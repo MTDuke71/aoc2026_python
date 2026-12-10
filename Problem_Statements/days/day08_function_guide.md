@@ -146,10 +146,6 @@ L(n) ≈ 6.8×10¹⁵ (n = 116,704,647). Part 2's positions are about 10¹⁴, s
 that's roughly 68× headroom. `test_copy_rule_at_large_positions` checks both
 implementations at positions up to about 1.25×10¹⁵.
 
-(The triple-quoted string under `calculate_steps` in the source describes
-`calculate_steps`. Because it sits *between* the functions, it isn't a
-docstring of either one; Python evaluates it and throws it away.)
-
 ### `find_prev(position, seed_length)` — where a letter was copied from
 
 ```python
