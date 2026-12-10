@@ -1,31 +1,68 @@
 """Day 8.
 
-Not solved yet.  part1 and part2 raise NotImplementedError; that is what
-tests/conftest.py and bench.py key on to skip the day, so an unsolved day
-can never show up as an answer or a timing.
+Word Pass find the password given a Seed, a starting position, and a length.
+Password is constructed by repeatedly expanding the seed until it reaches the desired length.
+Part 1 finds the password for the given starting position and length.
+Part 2 finds the password for the starting position offset by a large constant.
+This solution was found on Reddit and adapted for my use.
 """
-
+from math import ceil
+import math
 from pathlib import Path
 
 INPUT = Path(__file__).resolve().parent.parent / "inputs" / "day08.txt"
-
+OFFSET = 100000000000000
 
 def parse_input(raw: str) -> list[str]:
-    return [line for line in raw.splitlines() if line.strip()]
+    return [row.split() for row in raw.splitlines()]
 
+def calculate_steps(length, l):
+    return (1 + (1 + 8 * (length - l)) ** 0.5) / 2 - 1
 
-def part1(parsed: list[str]) -> int:
-    raise NotImplementedError("day08 part1")
+'''This function calculates the number of steps needed to reach a given length from the initial length.
+It uses the formula for the sum of the first n natural numbers to determine the number of steps.
+Parameters:
+    length (int): The target length to reach.
+    l (int): The initial length.
+Returns:
+    float: The number of steps required to reach the target length.
+    '''
+def calculate_length(steps, l):
+    return l + steps * (steps + 1) / 2
 
+def find_prev(position, seed_length):
+    steps = ceil(calculate_steps(position, seed_length))
+    return int(calculate_length(steps, seed_length)) - position + steps
 
-def part2(parsed: list[str]) -> int:
-    raise NotImplementedError("day08 part2")
+def find_letter(params, position):
+    while position > len(params["seed"]):
+        position = find_prev(position, len(params["seed"]))
+    return params["seed"][position - 1]
 
+def password(params):
+    return "".join(
+        find_letter(params, position)
+        for position in range(params["start"], params["start"] + params["length"])
+    )
 
-def solve(raw: str) -> tuple[int, int]:
+def part1(parsed: list[str]) -> str:
+    seed = parsed[0][1]
+    start = int(parsed[1][2])
+    length = int(parsed[2][2])
+    params = {"seed": seed, "start": start, "length": length}
+    return password(params)
+
+def part2(parsed: list[str]) -> str:
+    seed = parsed[0][1]
+    start = int(parsed[1][2])
+    length = int(parsed[2][2])
+    params = {"seed": seed, "start": start, "length": length}
+    params["start"] += OFFSET
+    return password(params)
+
+def solve(raw: str) -> tuple[str, str]:
     parsed = parse_input(raw)
     return part1(parsed), part2(parsed)
-
 
 def main() -> None:
     # Printed one part at a time so part 1's answer is on screen to submit
@@ -33,7 +70,6 @@ def main() -> None:
     parsed = parse_input(INPUT.read_text())
     print(f"part1={part1(parsed)}")
     print(f"part2={part2(parsed)}")
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
