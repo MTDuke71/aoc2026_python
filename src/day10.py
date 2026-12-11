@@ -17,7 +17,7 @@ maximum over the robots is a lower bound on the remaining broadcasts.
 """
 
 from collections import deque
-from heapq import heappush, heappop
+from heapq import heappop, heappush
 from math import prod
 from pathlib import Path
 
