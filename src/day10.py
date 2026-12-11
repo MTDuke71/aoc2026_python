@@ -15,8 +15,7 @@ and use A* over tuples of robot positions until all robots occupy shelters.
 A multi-source BFS from shelters supplies nearest-shelter distances; their
 maximum over the robots is a lower bound on the remaining broadcasts.
 """
-import sys
-from time import time
+
 from collections import deque
 from heapq import heappush, heappop
 from math import prod
