@@ -38,9 +38,10 @@ its answer, is well defined:
 """
 
 import pytest
+from conftest import implementations
 
 # (part1, part2) once adventofcode.com has accepted both; None until then.
-LOCKED = (7987168531, None)
+LOCKED = (7987168531, 8759582636)
 
 BASE_TIME = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13}
 
@@ -276,6 +277,26 @@ def test_transformed_board(solution, transform, grid, deduced):
 # ---- Part 2 -----------------------------------------------------------------------
 
 
+@pytest.mark.parametrize(
+    ("grid", "expected"),
+    [
+        (TINY, True),
+        (EXAMPLE_REPAIRED, True),
+        ("F7F7\nLJLJ\n", False),  # Two separate closed loops.
+        ("F7\nLL\n", False),  # Adjacent pipes must connect in both directions.
+        ("F-\nLJ\n", False),  # A pipe points off the board.
+        ("F7.\nLJ#\n", False),  # A valid loop leaves a damaged tile unvisited.
+        ("..\n..\n", False),
+        ("##\n##\n", False),
+        ("", False),
+    ],
+)
+def test_is_single_loop(grid, expected):
+    from day09 import is_single_loop, parse_input
+
+    assert is_single_loop(parse_input(grid)) is expected
+
+
 def part2_of(solution, grid: str) -> int:
     return solution.part2(solution.parse_input(grid))
 
@@ -339,6 +360,62 @@ def test_solve_returns_both_parts(solution, grid, expected):
     assert solution.solve(grid) == expected
 
 
+# ---- AI_src helpers -------------------------------------------------------------
+
+
+def as_text(grid: list[list[str]]) -> str:
+    return "".join("".join(row) + "\n" for row in grid)
+
+
+@pytest.mark.parametrize(
+    ("grid", "deduced"),
+    [(EXAMPLE, EXAMPLE_DEDUCED), (LARGER, LARGER_DEDUCED)],
+    ids=["example", "larger"],
+)
+def test_ai_deduce_gives_the_statement_board(grid, deduced):
+    """AI_src's work-queue deduction revisits only a changed tile's neighbours.
+
+    That reaches the same board as sweeping until nothing changes because a
+    tile's set of possible shapes only shrinks as its neighbours fill in:
+    the order of discovery cannot matter.  Pinned tile for tile, not just
+    by price.
+    """
+    ai = dict(implementations(9))["ai"]  # loaded as ai_day09
+    assert as_text(ai.deduce(ai.parse_input(grid))) == deduced
+
+
+@pytest.mark.parametrize(
+    ("grid", "repaired"),
+    [(EXAMPLE, EXAMPLE_REPAIRED), (LARGER, LARGER_REPAIRED), (ring(5, 9, "."), ring(5, 9))],
+    ids=["example", "larger", "ring-5x9"],
+)
+def test_ai_repair_gives_one_loop(grid, repaired):
+    """AI_src decides edges, not tiles, and accepts a closing edge only when
+    every tile is on the path.  The board it returns must be a single loop
+    through every non-obstruction tile -- checked here by walking it -- and
+    must match the statement's repaired board where one is given."""
+    ai = dict(implementations(9))["ai"]
+    board = ai.repair(ai.parse_input(grid))
+    if repaired is not None:
+        assert as_text(board) == repaired
+    cells = {(x, y) for y, row in enumerate(board) for x, ch in enumerate(row) if ch != "#"}
+    start = min(cells)
+    prev, here, seen = None, start, {start}
+    while True:
+        x, y = here
+        nxt = [
+            (x + dx, y + dy)
+            for d, (dx, dy) in ai.STEP.items()
+            if d in ai.REACHES[board[y][x]] and (x + dx, y + dy) != prev
+        ]
+        prev, here = here, nxt[0]
+        if here == start:
+            break
+        assert here not in seen
+        seen.add(here)
+    assert seen == cells
+
+
 # ---- Input format ---------------------------------------------------------------
 
 
@@ -355,5 +432,18 @@ def test_crlf_input(solution):
     assert solution.part2(parsed) == 2663193
 
 
+def test_real_input_part1(solution, real_input):
+    """Part 1's locked answer, on its own, so src is still checked when the full run is skipped."""
+    assert solution.part1(solution.parse_input(real_input(9))) == LOCKED[0]
+
+
 def test_real_input_locked(solution, check_locked):
+    if solution.__name__ == "day09":
+        pytest.skip("src part 2 takes minutes on the real input; run: pytest -m slow")
     check_locked(solution, LOCKED)
+
+
+@pytest.mark.slow
+def test_real_input_locked_src_full(check_locked):
+    """src, both parts and solve(), on the real input.  Deselected by default (pyproject addopts)."""
+    check_locked(implementations(9)[0][1], LOCKED)

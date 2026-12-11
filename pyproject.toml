@@ -9,10 +9,10 @@ testpaths = ["tests"]
 # the path: its files share src/'s names, so conftest loads them by path as
 # ai_dayNN instead.
 pythonpath = ["src"]
-addopts = "-ra"
-# `slow` is registered so `-m "not slow"` can skip multi-second tests.  Nothing
-# is deselected by default: the full suite is still the thing that says a day
-# is green.
+# `-m "not slow"` deselects tests marked slow (minutes, not milliseconds) on a
+# plain run.  `pytest -m slow` runs just those; `pytest -m ""` runs everything.
+# Before calling a day green, run them too.
+addopts = '-ra -m "not slow"'
 markers = ["slow: takes seconds, not milliseconds"]
 
 [tool.ruff]
