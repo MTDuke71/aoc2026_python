@@ -6,20 +6,95 @@ can never show up as an answer or a timing.
 """
 
 from pathlib import Path
+import heapq
+import math
+from collections import defaultdict, deque
 
 INPUT = Path(__file__).resolve().parent.parent / "inputs" / "day12.txt"
 
-
-def parse_input(raw: str) -> list[str]:
-    return [line for line in raw.splitlines() if line.strip()]
+MOVES = [-1j, 1, 1j, -1]
 
 
-def part1(parsed: list[str]) -> int:
-    raise NotImplementedError("day12 part1")
+def parse_input(raw: str) -> dict:
+    rooms = {}
+    raw = raw.replace("\r\n", "\n")  # CRLF input: blank lines are "\r\n\r\n", not "\n\n"
+    blocks = [block.strip() for block in raw.split("\n\n")]
+
+    # Each room is represented by a header, a recursive grid, and a mundane grid.
+    for i in range(0, len(blocks), 3):
+        header, recursive, mundane = blocks[i : i + 3]
+        name = header.split('"')[1]
+        rooms[name] = ({}, set())
+
+        # Pair both grids so each recursive cell gets the same mundane coordinate.
+        for r, (names, cells) in enumerate(zip(recursive.splitlines(), mundane.splitlines())):
+            for c, (ch, cell) in enumerate(zip(names, cells)):
+                rooms[name][0][c + r * 1j] = ch
+                if cell == ".":
+                        rooms[name][1].add(c + r * 1j)
+    return rooms
+
+def part1(data: dict) -> int:
+    # Find the four door coordinates at the midpoints of each room's edges.
+    size = math.isqrt(len(data["T"][0]))
+    half = size // 2
+    doors = [half * (1 + 1j) + half * move for move in MOVES]
+
+    # Precompute BFS distances from every door to every other door in each room.
+    tables = defaultdict(list)
+    for name, (_, floor) in data.items():
+        for door in doors:
+            seen = defaultdict(lambda: math.inf, {door: 0})
+            queue = deque([door])
+            while queue:
+                pos = queue.popleft()
+                for move in MOVES:
+                    nxt = pos + move
+                    if nxt in floor and nxt not in seen:
+                        seen[nxt] = seen[pos] + 1
+                        queue.append(nxt)
+            tables[name].append([seen[other] for other in doors])
+
+    # Set up doorway traversals plus all possible entries from the left edge.
+    starts = [[(door, side)] for side, door in enumerate(doors)]
+    starts.append([(r * 1j, 3) for r in range(size)])
+
+    # Rebuild doorway distances after each of the eight recursive expansions.
+    for _ in range(9):
+        expanded = defaultdict(list)
+        crossing = {}
+        for name, (layout, _) in data.items():
+            for sources in starts:
+                dist = defaultdict(lambda: math.inf)
+                heap = [(0, pos.imag, pos.real, side) for pos, side in sources]
+
+                # Dijkstra states track a recursive-grid cell and its entrance side.
+                while heap:
+                    d, r, c, side = heapq.heappop(heap)
+                    pos = c + r * 1j
+                    if (pos, side) in dist:
+                        continue
+                    dist[(pos, side)] = d
+
+                    # Traverse the subroom and leave through any reachable door.
+                    for other, step in enumerate(tables[layout[pos]][side]):
+                        if step < math.inf:
+                            heapq.heappush(heap, (d + step, r, c, other))
+
+                    # Or cross directly into the adjacent recursive room.
+                    nxt = pos + MOVES[side]
+                    if nxt in layout:
+                        heapq.heappush(heap, (d + 1, nxt.imag, nxt.real, (side + 2) % 4))
+                expanded[name].append([dist[key] for key in zip(doors, range(4))])
+
+            # Track the cheapest complete crossing of this room from left to right.
+            crossing[name] = min(dist[(size - 1 + r * 1j, 1)] for r in range(size))
+        tables = expanded
+    return crossing["T"]
 
 
-def part2(parsed: list[str]) -> int:
-    raise NotImplementedError("day12 part2")
+def part2(rooms: dict) -> str:
+    return "Merry Christmas"
 
 
 def solve(raw: str) -> tuple[int, int]:
