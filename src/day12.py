@@ -1,14 +1,20 @@
-"""Day 12.
+"""Day 12: Unfathomable Workshop.
 
-Not solved yet.  part1 and part2 raise NotImplementedError; that is what
-tests/conftest.py and bench.py key on to skip the day, so an unsolved day
-can never show up as an answer or a timing.
+Adapted from a Reddit solution.  Expand room T's grid of room names eight
+times, deploy every room in mundane mode, and find the fewest steps from the
+leftmost column to the rightmost.  The map is 19**10 cells wide, so it is
+never built.  Each room becomes a 4x4 table of door-to-door distances: BFS
+for the mundane level, then Dijkstra over (grid cell, door) states for each
+level above.  Expanded rooms meet only through their middle doors, which the
+real input makes safe (see tests/test_day12.py).
+
+There is no part 2 puzzle: the last star is for delivering the supplies.
 """
 
-from pathlib import Path
 import heapq
 import math
 from collections import defaultdict, deque
+from pathlib import Path
 
 INPUT = Path(__file__).resolve().parent.parent / "inputs" / "day12.txt"
 

@@ -1,8 +1,13 @@
-"""Day 11.
+"""Day 11: Sprawling Warehouse.
 
-Not solved yet.  part1 and part2 raise NotImplementedError; that is what
-tests/conftest.py and bench.py key on to skip the day, so an unsolved day
-can never show up as an answer or a timing.
+Run a one-register program of `acc = acc + X` and `acc = X - acc` lines,
+each optionally guarded by `if acc < Y` or `if acc > Y`.
+
+Part 1 runs it from 2026.  Part 2 counts every integer start that ends at
+2026: walk the program backwards from 2026, holding the possible values as
+ranges.  Each line keeps the piece where it ran (undone) and the piece where
+its condition skipped it; merge_ranges joins ranges that touch, which keeps
+the count from doubling on every conditional line.
 """
 
 from pathlib import Path
